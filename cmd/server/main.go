@@ -13,7 +13,7 @@ import (
 	"github.com/mytheresa/go-hiring-challenge/application/usecases"
 	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/catalog"
 	connection "github.com/mytheresa/go-hiring-challenge/infrastructure/storage/database"
-	"github.com/mytheresa/go-hiring-challenge/infrastructure/storage/repositories/products"
+	"github.com/mytheresa/go-hiring-challenge/infrastructure/storage/repositories"
 )
 
 func main() {
@@ -36,7 +36,7 @@ func main() {
 	defer close()
 
 	// repositories
-	prodRepo := products.NewProductsRepository(db)
+	prodRepo := repositories.NewProductsRepository(db)
 
 	// usecases
 	usecaseGetAllProducts := usecases.NewGetAllProducts(prodRepo)

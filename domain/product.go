@@ -9,4 +9,5 @@ type Product struct {
 	Code     string
 	Price    decimal.Decimal
 	Variants []Variant
+	Category Category
 }

@@ -1,4 +1,4 @@
-package variants
+package models
 
 import (
 	"github.com/mytheresa/go-hiring-challenge/domain"

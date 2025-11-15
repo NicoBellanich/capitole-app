@@ -1,7 +1,8 @@
-package products
+package repositories
 
 import (
 	"github.com/mytheresa/go-hiring-challenge/domain"
+	"github.com/mytheresa/go-hiring-challenge/infrastructure/storage/models"
 	"gorm.io/gorm"
 )
 
@@ -17,8 +18,8 @@ func NewProductsRepository(db *gorm.DB) *ProductsRepository {
 }
 
 func (r *ProductsRepository) GetAll() ([]domain.Product, error) {
-	var productsORM []Product
-	if err := r.db.Preload("Variants").Find(&productsORM).Error; err != nil {
+	var productsORM []models.Product
+	if err := r.db.Preload("Variants").Preload("Category").Find(&productsORM).Error; err != nil {
 		return nil, err
 	}
 

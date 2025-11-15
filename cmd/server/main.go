@@ -10,9 +10,10 @@ import (
 	"syscall"
 
 	"github.com/joho/godotenv"
-	"github.com/mytheresa/go-hiring-challenge/app/catalog"
-	"github.com/mytheresa/go-hiring-challenge/app/database"
-	"github.com/mytheresa/go-hiring-challenge/models"
+	"github.com/mytheresa/go-hiring-challenge/application/usecases"
+	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/catalog"
+	"github.com/mytheresa/go-hiring-challenge/infrastructure/storage/database"
+	models "github.com/mytheresa/go-hiring-challenge/infrastructure/storage/gorm"
 )
 
 func main() {
@@ -34,9 +35,14 @@ func main() {
 	)
 	defer close()
 
-	// Initialize handlers
+	// repositories
 	prodRepo := models.NewProductsRepository(db)
-	cat := catalog.NewCatalogHandler(prodRepo)
+
+	// usecases
+	usecaseGetAllProducts := usecases.NewGetAllProducts(prodRepo)
+
+	// handlers
+	cat := catalog.NewCatalogHandler(usecaseGetAllProducts)
 
 	// Set up routing
 	mux := http.NewServeMux()

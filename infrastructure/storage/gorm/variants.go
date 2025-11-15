@@ -1,6 +1,7 @@
-package models
+package gorm
 
 import (
+	"github.com/mytheresa/go-hiring-challenge/domain"
 	"github.com/shopspring/decimal"
 )
 
@@ -17,4 +18,14 @@ type Variant struct {
 
 func (v *Variant) TableName() string {
 	return "product_variants"
+}
+
+func (v *Variant) ToDomain() domain.Variant {
+	return domain.Variant{
+		ID:        v.ID,
+		ProductID: v.ProductID,
+		Name:      v.Name,
+		SKU:       v.SKU,
+		Price:     v.Price,
+	}
 }

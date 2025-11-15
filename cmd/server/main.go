@@ -12,8 +12,8 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/mytheresa/go-hiring-challenge/application/usecases"
 	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/catalog"
-	"github.com/mytheresa/go-hiring-challenge/infrastructure/storage/database"
-	models "github.com/mytheresa/go-hiring-challenge/infrastructure/storage/gorm"
+	connection "github.com/mytheresa/go-hiring-challenge/infrastructure/storage/database"
+	"github.com/mytheresa/go-hiring-challenge/infrastructure/storage/repositories/products"
 )
 
 func main() {
@@ -27,7 +27,7 @@ func main() {
 	defer stop()
 
 	// Initialize database connection
-	db, close := database.New(
+	db, close := connection.NewPostgres(
 		os.Getenv("POSTGRES_USER"),
 		os.Getenv("POSTGRES_PASSWORD"),
 		os.Getenv("POSTGRES_DB"),
@@ -36,7 +36,7 @@ func main() {
 	defer close()
 
 	// repositories
-	prodRepo := models.NewProductsRepository(db)
+	prodRepo := products.NewProductsRepository(db)
 
 	// usecases
 	usecaseGetAllProducts := usecases.NewGetAllProducts(prodRepo)

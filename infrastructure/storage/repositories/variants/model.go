@@ -1,4 +1,4 @@
-package gorm
+package variants
 
 import (
 	"github.com/mytheresa/go-hiring-challenge/domain"

@@ -12,4 +12,5 @@ type ProductQueryParams struct {
 // outbound port
 type ProductRepository interface {
 	FindPaginatedAndFiltered(params ProductQueryParams) ([]Product, int, error)
+	FindByCode(code string) (*Product, error)
 }

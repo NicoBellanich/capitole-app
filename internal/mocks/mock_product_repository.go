@@ -34,6 +34,21 @@ func (m *MockProductRepository) EXPECT() *MockProductRepositoryMockRecorder {
 	return m.recorder
 }
 
+// FindByCode mocks base method.
+func (m *MockProductRepository) FindByCode(code string) (*domain.Product, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "FindByCode", code)
+	ret0, _ := ret[0].(*domain.Product)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// FindByCode indicates an expected call of FindByCode.
+func (mr *MockProductRepositoryMockRecorder) FindByCode(code interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindByCode", reflect.TypeOf((*MockProductRepository)(nil).FindByCode), code)
+}
+
 // FindPaginatedAndFiltered mocks base method.
 func (m *MockProductRepository) FindPaginatedAndFiltered(params domain.ProductQueryParams) ([]domain.Product, int, error) {
 	m.ctrl.T.Helper()

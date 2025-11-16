@@ -13,13 +13,19 @@ type ListProducts interface {
 	Execute(params usecases.ListProductsParams) (usecases.ListProductsResult, error)
 }
 
-type CatalogHandler struct {
-	ucListProducts ListProducts
+type GetProductDetails interface {
+	Execute(code string) (domain.Product, error)
 }
 
-func NewCatalogHandler(uc ListProducts) *CatalogHandler {
+type CatalogHandler struct {
+	ucListProducts      ListProducts
+	ucGetProductDetails GetProductDetails
+}
+
+func NewCatalogHandler(uc ListProducts, ucProductDetails GetProductDetails) *CatalogHandler {
 	return &CatalogHandler{
-		ucListProducts: uc,
+		ucListProducts:      uc,
+		ucGetProductDetails: ucProductDetails,
 	}
 }
 
@@ -47,15 +53,39 @@ func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	products := make([]Product, len(result.Products))
+	products := make([]ListedProduct, len(result.Products))
 	for i, p := range result.Products {
-		products[i] = FromDomainToDTO(p)
+		products[i] = FromDomainToListedProduct(p)
 	}
 
-	api.OKResponse(w, Response{
+	api.OKResponse(w, ResponseListProducts{
 		Total:    result.Total,
 		Products: products,
 	})
 }
 
+func (h *CatalogHandler) HandleGetByCode(w http.ResponseWriter, r *http.Request) {
 
+	code := r.PathValue("code")
+
+	result, err := h.ucGetProductDetails.Execute(code)
+
+	if err != nil {
+
+		if de, ok := err.(domain.DomainError); ok {
+			status := mapping.MapDomainErrorToStatus(de)
+			api.ErrorResponse(w, status, de.Message)
+			return
+		}
+
+		api.ErrorResponse(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	product := FromDomainToProduct(result)
+
+	api.OKResponse(w, ResponseGetByCode{
+		Product: product,
+	})
+
+}

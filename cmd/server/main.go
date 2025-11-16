@@ -40,13 +40,15 @@ func main() {
 
 	// usecases
 	useCaseListProducts := usecases.NewListProducts(prodRepo)
+	useCaseGetProductDetails := usecases.NewGetProductDetails(prodRepo)
 
 	// handlers
-	cat := catalog.NewCatalogHandler(useCaseListProducts)
+	cat := catalog.NewCatalogHandler(useCaseListProducts, useCaseGetProductDetails)
 
 	// Set up routing
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /catalog", cat.HandleGet)
+	mux.HandleFunc("GET /catalog/{code}", cat.HandleGetByCode)
 
 	// Set up the HTTP server
 	srv := &http.Server{

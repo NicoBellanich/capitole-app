@@ -65,3 +65,25 @@ func (r *ProductsRepository) FindPaginatedAndFiltered(params domain.ProductQuery
 
 	return products, int(total), nil
 }
+
+func (r *ProductsRepository) FindByCode(code string) (*domain.Product, error) {
+	var ormProduct models.Product
+
+	err := r.db.
+		Model(&models.Product{}).
+		Preload("Variants").
+		Preload("Category").
+		Where("code = ?", code).
+		First(&ormProduct).Error
+
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, domain.ErrProductNotFound
+		}
+		return nil, err
+	}
+
+	domainProduct := ormProduct.ToDomain()
+	return &domainProduct, nil
+}
+

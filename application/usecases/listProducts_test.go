@@ -82,7 +82,7 @@ func TestListProducts_Execute_InvalidLimit(t *testing.T) {
 		LimitRaw: "-50",
 	}
 
-	// limit < 1 debería corregir a 1 y no fallar
+	// should correct to 1 and not fail
 	mockRepo.
 		EXPECT().
 		FindPaginatedAndFiltered(gomock.Any()).

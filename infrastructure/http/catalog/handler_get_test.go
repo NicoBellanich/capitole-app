@@ -50,7 +50,7 @@ func TestHandleGet_Success(t *testing.T) {
 		Execute(expectedParams).
 		Return(expectedResult, nil)
 
-	handler := catalog.NewCatalogHandler(mockUC)
+	handler := catalog.NewCatalogHandler(mockUC, nil)
 
 	// WHEN
 	handler.HandleGet(rec, req)
@@ -83,7 +83,7 @@ func TestHandleGet_DomainError(t *testing.T) {
 		Execute(expectedParams).
 		Return(usecases.ListProductsResult{}, domain.ErrInvalidPagination)
 
-	handler := catalog.NewCatalogHandler(mockUC)
+	handler := catalog.NewCatalogHandler(mockUC, nil)
 
 	handler.HandleGet(rec, req)
 
@@ -114,7 +114,7 @@ func TestHandleGet_InternalError(t *testing.T) {
 		Execute(expectedParams).
 		Return(usecases.ListProductsResult{}, errors.New("db failure"))
 
-	handler := catalog.NewCatalogHandler(mockUC)
+	handler := catalog.NewCatalogHandler(mockUC, nil)
 
 	handler.HandleGet(rec, req)
 
@@ -148,7 +148,7 @@ func TestHandleGet_MapsProductsDTO(t *testing.T) {
 
 	mockUC.EXPECT().Execute(expectedParams).Return(expectedResult, nil)
 
-	handler := catalog.NewCatalogHandler(mockUC)
+	handler := catalog.NewCatalogHandler(mockUC, nil)
 
 	handler.HandleGet(rec, req)
 
@@ -156,7 +156,7 @@ func TestHandleGet_MapsProductsDTO(t *testing.T) {
 		t.Fatalf("expected OK, got %d", rec.Result().StatusCode)
 	}
 
-	// Validate response JSON (lo mínimo necesario)
+	// Validate response JSON
 	body := rec.Body.String()
 	if !contains(body, "PROD002") {
 		t.Fatalf("expected response to include product code PROD002, got %s", body)

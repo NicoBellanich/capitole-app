@@ -16,3 +16,8 @@ var ErrInvalidPriceLessThan = DomainError{
 	Code:    "INVALID_PRICE_LESS_THAN",
 	Message: "invalid price to filter",
 }
+
+var ErrProductNotFound = DomainError{
+	Code: "PRODUCT_NOT_FOUND",
+	Message: "invalid code to find product",
+}

@@ -39,10 +39,10 @@ func main() {
 	prodRepo := repositories.NewProductsRepository(db)
 
 	// usecases
-	usecaseGetAllProducts := usecases.NewGetAllProducts(prodRepo)
+	useCaseListProducts := usecases.NewListProducts(prodRepo)
 
 	// handlers
-	cat := catalog.NewCatalogHandler(usecaseGetAllProducts)
+	cat := catalog.NewCatalogHandler(useCaseListProducts)
 
 	// Set up routing
 	mux := http.NewServeMux()

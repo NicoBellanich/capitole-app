@@ -4,6 +4,7 @@ import "github.com/mytheresa/go-hiring-challenge/domain"
 
 type Response struct {
 	Products []Product `json:"products"`
+	Total    int       `json:"total"`
 }
 
 type Product struct {

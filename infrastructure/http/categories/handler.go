@@ -9,19 +9,23 @@ import (
 	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/api"
 )
 
+// UCListCategories abstracts the use case to list all categories.
 type UCListCategories interface {
 	Execute() ([]domain.Category, error)
 }
 
+// UCCreateCategories abstracts the use case to create a new category.
 type UCCreateCategories interface {
 	Execute(*domain.Category) error
 }
 
+// CategoriesHanlder exposes categories endpoints for listing and creating categories.
 type CategoriesHanlder struct {
 	UCListCategories   UCListCategories
 	UCCreateCategories UCCreateCategories
 }
 
+// NewCategoriesHandler constructs a CategoriesHanlder with the required use cases.
 func NewCategoriesHandler(uclistcategories UCListCategories, uccreatecategories UCCreateCategories) *CategoriesHanlder {
 	return &CategoriesHanlder{
 		UCListCategories:   uclistcategories,
@@ -29,6 +33,7 @@ func NewCategoriesHandler(uclistcategories UCListCategories, uccreatecategories 
 	}
 }
 
+// HandleList handles GET /categories for listing all categories.
 func (h *CategoriesHanlder) HandleList(w http.ResponseWriter, r *http.Request) {
 	log.Printf("request GET /categories")
 	cats, err := h.UCListCategories.Execute()
@@ -44,6 +49,7 @@ func (h *CategoriesHanlder) HandleList(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// HandleCreate handles POST /categories for creating a category.
 func (h *CategoriesHanlder) HandleCreate(w http.ResponseWriter, r *http.Request) {
 	var dto struct {
 		Code string `json:"code"`

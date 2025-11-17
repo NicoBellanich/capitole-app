@@ -10,19 +10,23 @@ import (
 	mapping "github.com/mytheresa/go-hiring-challenge/infrastructure/http/errors"
 )
 
+// ListProducts abstracts the use case to list products.
 type ListProducts interface {
 	Execute(params usecases.ListProductsParams) (usecases.ListProductsResult, error)
 }
 
+// GetProductDetails abstracts the use case to fetch product details by code.
 type GetProductDetails interface {
 	Execute(code string) (domain.Product, error)
 }
 
+// CatalogHandler exposes catalog endpoints for listing products and fetching details.
 type CatalogHandler struct {
 	ucListProducts      ListProducts
 	ucGetProductDetails GetProductDetails
 }
 
+// NewCatalogHandler constructs a CatalogHandler with the required use cases.
 func NewCatalogHandler(uc ListProducts, ucProductDetails GetProductDetails) *CatalogHandler {
 	return &CatalogHandler{
 		ucListProducts:      uc,
@@ -30,6 +34,7 @@ func NewCatalogHandler(uc ListProducts, ucProductDetails GetProductDetails) *Cat
 	}
 }
 
+// HandleGet handles GET /catalog for listing products with filters and pagination.
 func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 	log.Printf("request GET /catalog q=%s", r.URL.RawQuery)
 	q := r.URL.Query()
@@ -68,6 +73,7 @@ func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// HandleGetByCode handles GET /catalog/{code} to retrieve a product by code.
 func (h *CatalogHandler) HandleGetByCode(w http.ResponseWriter, r *http.Request) {
 	code := r.PathValue("code")
 	log.Printf("request GET /catalog/%s", code)

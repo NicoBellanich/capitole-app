@@ -21,3 +21,11 @@ func (c *Category) ToDomain() domain.Category {
 		Name: c.Name,
 	}
 }
+
+func FromDomainCategory(cat *domain.Category) Category {
+	return Category{
+		ID:   cat.ID,
+		Code: cat.Code,
+		Name: cat.Name,
+	}
+}

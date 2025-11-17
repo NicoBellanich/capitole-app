@@ -12,6 +12,7 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/mytheresa/go-hiring-challenge/application/usecases"
 	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/catalog"
+	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/categories"
 	connection "github.com/mytheresa/go-hiring-challenge/infrastructure/storage/database"
 	"github.com/mytheresa/go-hiring-challenge/infrastructure/storage/repositories"
 )
@@ -37,18 +38,24 @@ func main() {
 
 	// repositories
 	prodRepo := repositories.NewProductsRepository(db)
+	catRepo := repositories.NewCategoriesRepository(db)
 
 	// usecases
 	useCaseListProducts := usecases.NewListProducts(prodRepo)
 	useCaseGetProductDetails := usecases.NewGetProductDetails(prodRepo)
+	usecaseListCategories := usecases.NewListCategoriesUseCase(catRepo)
+	usecaseCreateCategories := usecases.NewCreateCategoryUseCase(catRepo)
 
 	// handlers
-	cat := catalog.NewCatalogHandler(useCaseListProducts, useCaseGetProductDetails)
+	catalog := catalog.NewCatalogHandler(useCaseListProducts, useCaseGetProductDetails)
+	category := categories.NewCategoriesHandler(usecaseListCategories, usecaseCreateCategories)
 
 	// Set up routing
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /catalog", cat.HandleGet)
-	mux.HandleFunc("GET /catalog/{code}", cat.HandleGetByCode)
+	mux.HandleFunc("GET /catalog", catalog.HandleGet)
+	mux.HandleFunc("GET /catalog/{code}", catalog.HandleGetByCode)
+	mux.HandleFunc("GET /categories", category.HandleList)
+	mux.HandleFunc("POST /categories", category.HandleCreate)
 
 	// Set up the HTTP server
 	srv := &http.Server{

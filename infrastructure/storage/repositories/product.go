@@ -38,7 +38,7 @@ func (r *ProductsRepository) FindPaginatedAndFiltered(params domain.ProductQuery
 		query = query.Where("products.price < ?", params.PriceLessThan)
 	}
 
-	// ---- TOTAL COUNT (sin paginación) ----
+	// ---- TOTAL COUNT (without pagination) ----
 
 	var total int64
 	if err := query.Count(&total).Error; err != nil {
@@ -86,4 +86,3 @@ func (r *ProductsRepository) FindByCode(code string) (*domain.Product, error) {
 	domainProduct := ormProduct.ToDomain()
 	return &domainProduct, nil
 }
-

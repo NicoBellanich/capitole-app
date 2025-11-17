@@ -161,12 +161,12 @@ func TestListProducts_Execute_LimitGreaterThan100(t *testing.T) {
 		LimitRaw: "500",
 	}
 
-	// esperamos que limite termine siendo 100
+	// we expect the limit to end up being 100
 	mockRepo.
 		EXPECT().
 		FindPaginatedAndFiltered(gomock.Any()).
 		DoAndReturn(func(q domain.ProductQueryParams) ([]domain.Product, int, error) {
-			// verificamos explicitamente el valor efectivo del limite
+			// explicitly verify the effective limit value
 			if q.Limit != 100 {
 				t.Fatalf("expected limit = 100, got %d", q.Limit)
 			}

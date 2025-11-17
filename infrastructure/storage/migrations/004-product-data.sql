@@ -1,20 +1,20 @@
 INSERT INTO categories (code, name)
 VALUES 
-('clothing', 'Clothing'),
-('shoes', 'Shoes'),
-('accessories', 'Accessories')
+('CLO', 'Clothing'),
+('SHP', 'Shoes'),
+('ACC', 'Accessories')
 ON CONFLICT (code) DO NOTHING;
 
 -- Insert 8 products with category_id
 INSERT INTO products (code, price, category_id) VALUES
-('PROD001', 10.99, (SELECT id FROM categories WHERE code = 'clothing')),
-('PROD004', 15.00, (SELECT id FROM categories WHERE code = 'clothing')),
-('PROD007', 18.20, (SELECT id FROM categories WHERE code = 'clothing')),
-('PROD002', 12.49, (SELECT id FROM categories WHERE code = 'shoes')),
-('PROD006', 5.50,  (SELECT id FROM categories WHERE code = 'shoes')),
-('PROD003', 8.75,  (SELECT id FROM categories WHERE code = 'accessories')),
-('PROD005', 22.99, (SELECT id FROM categories WHERE code = 'accessories')),
-('PROD008', 9.99,  (SELECT id FROM categories WHERE code = 'accessories'));
+('PROD001', 10.99, (SELECT id FROM categories WHERE code = 'CLO')),
+('PROD004', 15.00, (SELECT id FROM categories WHERE code = 'CLO')),
+('PROD007', 18.20, (SELECT id FROM categories WHERE code = 'CLO')),
+('PROD002', 12.49, (SELECT id FROM categories WHERE code = 'SHP')),
+('PROD006', 5.50,  (SELECT id FROM categories WHERE code = 'SHP')),
+('PROD003', 8.75,  (SELECT id FROM categories WHERE code = 'ACC')),
+('PROD005', 22.99, (SELECT id FROM categories WHERE code = 'ACC')),
+('PROD008', 9.99,  (SELECT id FROM categories WHERE code = 'ACC'));
 
 -- Insert variants for each product using product code to look up product_id
 

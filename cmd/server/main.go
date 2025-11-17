@@ -70,7 +70,6 @@ func (w *statusResponseWriter) Write(b []byte) (int, error) {
 // instrumentHTTP wraps handlers to record metrics
 func instrumentHTTP(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Skip /metrics to avoid recursion/noise
 		if r.URL.Path == "/metrics" {
 			next.ServeHTTP(w, r)
 			return
@@ -85,7 +84,9 @@ func instrumentHTTP(next http.Handler) http.Handler {
 			"status": status,
 		}
 		requestCounter.With(labels).Inc()
-		requestDuration.With(labels).Observe(time.Since(start).Seconds())
+		dur := time.Since(start)
+		requestDuration.With(labels).Observe(dur.Seconds())
+		log.Printf("%s %s -> %s in %s", r.Method, r.URL.Path, status, dur)
 	})
 }
 

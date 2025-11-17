@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"log"
 	"net/http"
 
 	"github.com/mytheresa/go-hiring-challenge/application/usecases"
@@ -30,6 +31,7 @@ func NewCatalogHandler(uc ListProducts, ucProductDetails GetProductDetails) *Cat
 }
 
 func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
+	log.Printf("request GET /catalog q=%s", r.URL.RawQuery)
 	q := r.URL.Query()
 
 	params := usecases.ListProductsParams{
@@ -42,13 +44,14 @@ func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 	result, err := h.ucListProducts.Execute(params)
 
 	if err != nil {
-
 		if de, ok := err.(domain.DomainError); ok {
 			status := mapping.MapDomainErrorToStatus(de)
+			log.Printf("error GET /catalog status=%d msg=%s", status, de.Message)
 			api.ErrorResponse(w, status, de.Message)
 			return
 		}
 
+		log.Printf("error GET /catalog: %v", err)
 		api.ErrorResponse(w, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -58,6 +61,7 @@ func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 		products[i] = FromDomainToListedProduct(p)
 	}
 
+	log.Printf("response GET /catalog total=%d", result.Total)
 	api.OKResponse(w, ResponseListProducts{
 		Total:    result.Total,
 		Products: products,
@@ -65,27 +69,28 @@ func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *CatalogHandler) HandleGetByCode(w http.ResponseWriter, r *http.Request) {
-
 	code := r.PathValue("code")
+	log.Printf("request GET /catalog/%s", code)
 
 	result, err := h.ucGetProductDetails.Execute(code)
 
 	if err != nil {
-
 		if de, ok := err.(domain.DomainError); ok {
 			status := mapping.MapDomainErrorToStatus(de)
+			log.Printf("error GET /catalog/%s status=%d msg=%s", code, status, de.Message)
 			api.ErrorResponse(w, status, de.Message)
 			return
 		}
 
+		log.Printf("error GET /catalog/%s: %v", code, err)
 		api.ErrorResponse(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 
 	product := FromDomainToProduct(result)
 
+	log.Printf("response GET /catalog/%s ok", code)
 	api.OKResponse(w, ResponseGetByCode{
 		Product: product,
 	})
-
 }

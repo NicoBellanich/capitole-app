@@ -17,11 +17,11 @@ This project aims to follow hexagonal architecture.
 
 4. **infrastructure/**: Contains infrastructure layer of hexagonal architecture. Holds `http` folder where all handlers exist, errors from infrastructure layer and api response util. This layer also includes `storage` where all needed for database connection, migrations, DB gorm and repositories exist.
 
-5. **internal/**: Is just for private folders used for mocks.
+5. **internal/**: Is just for private folders, like mocks.
 
 6. `.env`: Environment variables file for configuration.
 
-7. **prometheus/** and **grafana/**:: observability tools used for the project
+7. **prometheus/** and **grafana/**: observability tools used for the project
 
 ## Setup Code Repository
 
@@ -38,7 +38,7 @@ This project aims to follow hexagonal architecture.
   - `make seed`: ⚠️ Will destroy and re-create the database tables.
   - `make test`: Will run the tests.
   - `make run`: Will start the application.
-  - `make docker-down`: Will stop the docker containers.
   - `make open-metrics`: Will open both grafana and prometheus UI useful for metrics visualization
+  - `make docker-down`: Will stop the docker containers.
 
 Follow up for the assignemnt here: [ASSIGNMENT.md](ASSIGNMENT.md)

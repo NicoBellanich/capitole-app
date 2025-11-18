@@ -14,6 +14,7 @@ import (
 	"github.com/mytheresa/go-hiring-challenge/application/usecases"
 	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/catalog"
 	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/categories"
+	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/docs"
 	connection "github.com/mytheresa/go-hiring-challenge/infrastructure/storage/database"
 	"github.com/mytheresa/go-hiring-challenge/infrastructure/storage/repositories"
 
@@ -129,6 +130,9 @@ func main() {
 	mux.HandleFunc("GET /catalog/{code}", catalog.HandleGetByCode)
 	mux.HandleFunc("GET /categories", category.HandleList)
 	mux.HandleFunc("POST /categories", category.HandleCreate)
+	// Swagger endpoints
+	mux.HandleFunc("GET /swagger", docs.SwaggerUIHandler)
+	mux.HandleFunc("GET /swagger.yaml", docs.SwaggerSpecHandler)
 	// Prometheus metrics endpoint
 	mux.Handle("/metrics", promhttp.Handler())
 

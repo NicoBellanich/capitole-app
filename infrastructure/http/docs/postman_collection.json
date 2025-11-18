@@ -84,162 +84,434 @@
 			]
 		},
 		{
-			"name": "1-get-catalog",
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "http://localhost:8484/catalog?limit=100",
-					"protocol": "http",
-					"host": [
-						"localhost"
-					],
-					"port": "8484",
-					"path": [
-						"catalog"
-					],
-					"query": [
-						{
-							"key": "category",
-							"value": "SHP",
-							"disabled": true
-						},
-						{
-							"key": "offset",
-							"value": "1",
-							"disabled": true
-						},
-						{
-							"key": "limit",
-							"value": "100"
-						},
-						{
-							"key": "priceLessThan",
-							"value": "12",
-							"disabled": true
+			"name": "1- Get catalog",
+			"item": [
+				{
+					"name": "Status 200",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8484/catalog?limit=100",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8484",
+							"path": [
+								"catalog"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "SHP",
+									"disabled": true
+								},
+								{
+									"key": "offset",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "limit",
+									"value": "100"
+								},
+								{
+									"key": "priceLessThan",
+									"value": "12",
+									"disabled": true
+								}
+							]
 						}
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "2-get-catalog-by-product-code",
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "http://localhost:8484/catalog/{{product_code}}",
-					"protocol": "http",
-					"host": [
-						"localhost"
-					],
-					"port": "8484",
-					"path": [
-						"catalog",
-						"{{product_code}}"
-					],
-					"query": [
-						{
-							"key": "category",
-							"value": "SHP",
-							"disabled": true
-						},
-						{
-							"key": "offset",
-							"value": "1",
-							"disabled": true
-						},
-						{
-							"key": "priceLessThan",
-							"value": "12",
-							"disabled": true
-						}
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "3-get-categories",
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "http://localhost:8484/categories",
-					"protocol": "http",
-					"host": [
-						"localhost"
-					],
-					"port": "8484",
-					"path": [
-						"categories"
-					],
-					"query": [
-						{
-							"key": "category",
-							"value": "SHP",
-							"disabled": true
-						},
-						{
-							"key": "offset",
-							"value": "1",
-							"disabled": true
-						},
-						{
-							"key": "priceLessThan",
-							"value": "12",
-							"disabled": true
-						}
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "4-create-gategory",
-			"request": {
-				"method": "POST",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n  \"code\": \"FSH\",\n  \"name\": \"fashion\"\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
+					},
+					"response": []
 				},
-				"url": {
-					"raw": "http://localhost:8484/categories",
-					"protocol": "http",
-					"host": [
-						"localhost"
-					],
-					"port": "8484",
-					"path": [
-						"categories"
-					],
-					"query": [
-						{
-							"key": "category",
-							"value": "SHP",
-							"disabled": true
-						},
-						{
-							"key": "offset",
-							"value": "1",
-							"disabled": true
-						},
-						{
-							"key": "priceLessThan",
-							"value": "12",
-							"disabled": true
+				{
+					"name": "Status 400 - invalid limit",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8484/catalog?limit=a",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8484",
+							"path": [
+								"catalog"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "SHP",
+									"disabled": true
+								},
+								{
+									"key": "offset",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "limit",
+									"value": "a"
+								},
+								{
+									"key": "priceLessThan",
+									"value": "12",
+									"disabled": true
+								}
+							]
 						}
-					]
+					},
+					"response": []
+				},
+				{
+					"name": "Status 400 - invalid offset",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8484/catalog?offset=a",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8484",
+							"path": [
+								"catalog"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "SHP",
+									"disabled": true
+								},
+								{
+									"key": "offset",
+									"value": "a"
+								},
+								{
+									"key": "limit",
+									"value": "a",
+									"disabled": true
+								},
+								{
+									"key": "priceLessThan",
+									"value": "12",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
 				}
-			},
-			"response": []
+			]
+		},
+		{
+			"name": "2- Get Catalog By Product Code",
+			"item": [
+				{
+					"name": "Status 200",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8484/catalog/{{product_code}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8484",
+							"path": [
+								"catalog",
+								"{{product_code}}"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "SHP",
+									"disabled": true
+								},
+								{
+									"key": "offset",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "priceLessThan",
+									"value": "12",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Status 404",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8484/catalog/PROD00777712123123123123321213",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8484",
+							"path": [
+								"catalog",
+								"PROD00777712123123123123321213"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "SHP",
+									"disabled": true
+								},
+								{
+									"key": "offset",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "priceLessThan",
+									"value": "12",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3- Get Categories",
+			"item": [
+				{
+					"name": "Status 200",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8484/categories",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8484",
+							"path": [
+								"categories"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "SHP",
+									"disabled": true
+								},
+								{
+									"key": "offset",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "priceLessThan",
+									"value": "12",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4- Create Category",
+			"item": [
+				{
+					"name": "Status 200",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": \"FSH\",\n  \"name\": \"fashion\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8484/categories",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8484",
+							"path": [
+								"categories"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "SHP",
+									"disabled": true
+								},
+								{
+									"key": "offset",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "priceLessThan",
+									"value": "12",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Status 409 - precondition: run Status 200 first",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "// precondition: create this category once and then get 409 \"category already exists\"\n{\n  \"code\": \"FSH\",\n  \"name\": \"fashion\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8484/categories",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8484",
+							"path": [
+								"categories"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "SHP",
+									"disabled": true
+								},
+								{
+									"key": "offset",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "priceLessThan",
+									"value": "12",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Status 400 - codee",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codee\": \"FSH\",\n  \"name\": \"fashion\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8484/categories",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8484",
+							"path": [
+								"categories"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "SHP",
+									"disabled": true
+								},
+								{
+									"key": "offset",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "priceLessThan",
+									"value": "12",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Status 400 - namee",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": \"FSH\",\n  \"namee\": \"fashion\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8484/categories",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8484",
+							"path": [
+								"categories"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "SHP",
+									"disabled": true
+								},
+								{
+									"key": "offset",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "priceLessThan",
+									"value": "12",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
 		}
 	],
 	"variable": [

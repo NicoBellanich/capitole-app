@@ -17,6 +17,8 @@ This project aims to follow hexagonal architecture.
 
 4. **infrastructure/**: Contains infrastructure layer of hexagonal architecture. Holds `http` folder where all handlers exist, errors from infrastructure layer and api response util. This layer also includes `storage` where all needed for database connection, migrations, DB gorm and repositories exist.
 
+Also added `cache` for improve performance responses and avoid extra raffic over database.
+
 5. **internal/**: Is just for private folders, like mocks.
 
 6. `.env`: Environment variables file for configuration.
@@ -42,3 +44,7 @@ This project aims to follow hexagonal architecture.
   - `make docker-down`: Will stop the docker containers.
 
 Follow up for the assignemnt here: [ASSIGNMENT.md](ASSIGNMENT.md)
+
+## Assumptions
+
+I keep all necessary infrastructure inside docker-compose like DB, metrics infrastructure and cache. And left `app` and `seed` outside just to keep everything as it was on beggining since I think is a good approach for the assessment. But other approach would be to put `app` and `seed` inside docker compose, with the `.env`variables inside too and run the whole system with `docker compose up`. In real world everything would be inside its own docker container and scaled and run isolated by some orchestator like k8.

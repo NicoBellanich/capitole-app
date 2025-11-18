@@ -1,15 +1,20 @@
 package catalog_test
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
+	"time"
 
+	"github.com/alicebob/miniredis/v2"
 	"github.com/golang/mock/gomock"
 	"github.com/mytheresa/go-hiring-challenge/domain"
 	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/catalog"
 	"github.com/mytheresa/go-hiring-challenge/internal/mocks"
+	"github.com/redis/go-redis/v9"
 	"github.com/shopspring/decimal"
 )
 
@@ -53,7 +58,7 @@ func TestHandleGetByCode_Success(t *testing.T) {
 		Execute(expectedCode).
 		Return(product, nil)
 
-	handler := catalog.NewCatalogHandler(nil, mockUC)
+	handler := catalog.NewCatalogHandler(nil, mockUC, nil)
 
 	handler.HandleGetByCode(rec, req)
 
@@ -76,6 +81,106 @@ func TestHandleGetByCode_Success(t *testing.T) {
 	}
 }
 
+func TestHandleGetByCode_CacheHit_ReturnsCachedResponse(t *testing.T) {
+	// Arrange: start in-memory Redis and seed cached response
+	s, err := miniredis.Run()
+	if err != nil {
+		t.Fatalf("failed to start miniredis: %v", err)
+	}
+	defer s.Close()
+
+	rdb := redis.NewClient(&redis.Options{Addr: s.Addr()})
+
+	code := "PROD001"
+	resp := catalog.ResponseGetByCode{
+		Product: catalog.Product{
+			Code:     code,
+			Price:    100,
+			Category: "CLO",
+			Variants: []catalog.Variant{{
+				ProductID: 1,
+				Name:      "Blue Small",
+				SKU:       "SKU123",
+			}},
+		},
+	}
+	b, _ := json.Marshal(resp)
+	s.Set("product:"+code, string(b))
+
+	req := httptest.NewRequest("GET", "/catalog/"+code, nil)
+	req.SetPathValue("code", code)
+	rec := httptest.NewRecorder()
+
+	// Usecase should not be called; pass nil
+	h := catalog.NewCatalogHandler(nil, nil, rdb)
+
+	// Act
+	h.HandleGetByCode(rec, req)
+
+	// Assert
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d", rec.Code)
+	}
+	body := rec.Body.String()
+	if !contains(body, `"code":"`+code+`"`) {
+		t.Fatalf("expected body to contain product code, got: %s", body)
+	}
+}
+
+func TestHandleGetByCode_CacheMiss_SetsCache(t *testing.T) {
+	// Arrange: set TTL env
+	os.Setenv("REDIS_TTL_SECS", "60")
+	defer os.Unsetenv("REDIS_TTL_SECS")
+
+	s, err := miniredis.Run()
+	if err != nil {
+		t.Fatalf("failed to start miniredis: %v", err)
+	}
+	defer s.Close()
+
+	rdb := redis.NewClient(&redis.Options{Addr: s.Addr()})
+
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+
+	mockUC := mocks.NewMockGetProductDetails(ctrl)
+
+	code := "PROD123"
+	price := decimal.NewFromInt(100)
+	product := domain.Product{
+		ID:       1,
+		Code:     code,
+		Price:    price,
+		Category: domain.Category{ID: 10, Code: "CLO", Name: "Clothing"},
+		Variants: []domain.Variant{{ID: 5, Name: "Blue Small", SKU: "SKU123"}},
+	}
+
+	mockUC.EXPECT().Execute(code).Return(product, nil)
+
+	req := httptest.NewRequest("GET", "/catalog/"+code, nil)
+	req.SetPathValue("code", code)
+	rec := httptest.NewRecorder()
+
+	h := catalog.NewCatalogHandler(nil, mockUC, rdb)
+
+	// Act
+	h.HandleGetByCode(rec, req)
+
+	// Assert: response ok
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d", rec.Code)
+	}
+	// Assert: cache populated with TTL
+	key := "product:" + code
+	if !s.Exists(key) {
+		t.Fatalf("expected key %s to exist in redis", key)
+	}
+	ttl := s.TTL(key)
+	if ttl <= 0 || ttl > 61*time.Second {
+		t.Fatalf("expected TTL to be >0 and close to 60s, got %s", ttl)
+	}
+}
+
 func TestHandleGetByCode_DomainError(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
@@ -91,7 +196,7 @@ func TestHandleGetByCode_DomainError(t *testing.T) {
 		Execute("INVALID").
 		Return(domain.Product{}, domain.ErrProductNotFound)
 
-	handler := catalog.NewCatalogHandler(nil, mockUC)
+	handler := catalog.NewCatalogHandler(nil, mockUC, nil)
 
 	handler.HandleGetByCode(rec, req)
 
@@ -115,7 +220,7 @@ func TestHandleGetByCode_InternalError(t *testing.T) {
 		Execute("PROD001").
 		Return(domain.Product{}, errors.New("DB failure"))
 
-	handler := catalog.NewCatalogHandler(nil, mockUC)
+	handler := catalog.NewCatalogHandler(nil, mockUC, nil)
 
 	handler.HandleGetByCode(rec, req)
 
@@ -158,7 +263,7 @@ func TestHandleGetByCode_MapsDTO(t *testing.T) {
 
 	rec := httptest.NewRecorder()
 
-	handler := catalog.NewCatalogHandler(nil, mockUC)
+	handler := catalog.NewCatalogHandler(nil, mockUC, nil)
 
 	handler.HandleGetByCode(rec, req)
 

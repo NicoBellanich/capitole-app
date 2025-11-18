@@ -15,3 +15,9 @@ docker-up ::
 
 docker-down ::
 	docker compose down
+
+open-metrics ::
+	@echo "Opening Grafana and Prometheus"
+	@echo "Grafana credentials admin:admin"
+	open "http://localhost:3000/"
+	open "http://localhost:9090/"

@@ -1,0 +1,252 @@
+{
+	"info": {
+		"_postman_id": "54f77671-7cea-4395-847f-d6c1f9947f5d",
+		"name": "mytheresa/go-hiring-challenge",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "10984451"
+	},
+	"item": [
+		{
+			"name": "docs and metrics",
+			"item": [
+				{
+					"name": "get swagger",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8484/swagger.yaml",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8484",
+							"path": [
+								"swagger.yaml"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "SHP",
+									"disabled": true
+								},
+								{
+									"key": "offset",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "priceLessThan",
+									"value": "12",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "metrics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8484/metrics",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8484",
+							"path": [
+								"metrics"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "SHP",
+									"disabled": true
+								},
+								{
+									"key": "offset",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "priceLessThan",
+									"value": "12",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "1-get-catalog",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8484/catalog?limit=100",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8484",
+					"path": [
+						"catalog"
+					],
+					"query": [
+						{
+							"key": "category",
+							"value": "SHP",
+							"disabled": true
+						},
+						{
+							"key": "offset",
+							"value": "1",
+							"disabled": true
+						},
+						{
+							"key": "limit",
+							"value": "100"
+						},
+						{
+							"key": "priceLessThan",
+							"value": "12",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "2-get-catalog-by-product-code",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8484/catalog/{{product_code}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8484",
+					"path": [
+						"catalog",
+						"{{product_code}}"
+					],
+					"query": [
+						{
+							"key": "category",
+							"value": "SHP",
+							"disabled": true
+						},
+						{
+							"key": "offset",
+							"value": "1",
+							"disabled": true
+						},
+						{
+							"key": "priceLessThan",
+							"value": "12",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "3-get-categories",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8484/categories",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8484",
+					"path": [
+						"categories"
+					],
+					"query": [
+						{
+							"key": "category",
+							"value": "SHP",
+							"disabled": true
+						},
+						{
+							"key": "offset",
+							"value": "1",
+							"disabled": true
+						},
+						{
+							"key": "priceLessThan",
+							"value": "12",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "4-create-gategory",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"code\": \"FSH\",\n  \"name\": \"fashion\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8484/categories",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8484",
+					"path": [
+						"categories"
+					],
+					"query": [
+						{
+							"key": "category",
+							"value": "SHP",
+							"disabled": true
+						},
+						{
+							"key": "offset",
+							"value": "1",
+							"disabled": true
+						},
+						{
+							"key": "priceLessThan",
+							"value": "12",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "product_code",
+			"value": "PROD007",
+			"type": "default"
+		}
+	]
+}

@@ -1,6 +1,7 @@
 package usecases
 
 import (
+	"errors"
 	"strings"
 
 	"github.com/mytheresa/go-hiring-challenge/domain"
@@ -32,8 +33,17 @@ func (uc *CreateCategoryUseCase) Execute(c *domain.Category) error {
 	// normalization
 	c.Code = strings.ToUpper(c.Code)
 
-	existing, _ := uc.repo.FindByCode(c.Code)
-	if existing != nil {
+	found, err := uc.repo.FindByCode(c.Code)
+
+	if err != nil {
+		if errors.Is(err, domain.ErrCategoryNotFound) {
+			found = nil
+		} else {
+			return err
+		}
+	}
+
+	if found != nil {
 		return domain.ErrCategoryAlreadyExists
 	}
 

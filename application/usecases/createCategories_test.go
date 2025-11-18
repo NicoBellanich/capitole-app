@@ -1,6 +1,7 @@
 package usecases_test
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/golang/mock/gomock"
@@ -17,10 +18,7 @@ func TestCreateCategoryUseCase_EmptyCode(t *testing.T) {
 	mockRepo := mocks.NewMockCategoryRepository(ctrl)
 	uc := usecases.NewCreateCategoryUseCase(mockRepo)
 
-	cat := &domain.Category{
-		Code: "",
-		Name: "Sneakers",
-	}
+	cat := &domain.Category{Code: "", Name: "Sneakers"}
 
 	err := uc.Execute(cat)
 
@@ -34,14 +32,57 @@ func TestCreateCategoryUseCase_EmptyName(t *testing.T) {
 	mockRepo := mocks.NewMockCategoryRepository(ctrl)
 	uc := usecases.NewCreateCategoryUseCase(mockRepo)
 
-	cat := &domain.Category{
-		Code: "shoes",
-		Name: "",
-	}
+	cat := &domain.Category{Code: "shoes", Name: ""}
 
 	err := uc.Execute(cat)
 
 	assert.ErrorIs(t, err, domain.ErrNilCategoryName)
+}
+
+func TestCreateCategoryUseCase_FindByCodeReturnsError_NoExisting(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+
+	mockRepo := mocks.NewMockCategoryRepository(ctrl)
+	uc := usecases.NewCreateCategoryUseCase(mockRepo)
+
+	cat := &domain.Category{Code: "shoes", Name: "Shoes"}
+
+	mockErr := errors.New("db error")
+
+	// FindByCode returns (nil, err) → must return err
+	mockRepo.
+		EXPECT().
+		FindByCode("SHOES").
+		Return(nil, mockErr)
+
+	err := uc.Execute(cat)
+
+	assert.Equal(t, mockErr, err)
+}
+
+func TestCreateCategoryUseCase_NotFound_ThenCreates(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+
+	mockRepo := mocks.NewMockCategoryRepository(ctrl)
+	uc := usecases.NewCreateCategoryUseCase(mockRepo)
+
+	cat := &domain.Category{Code: "bags", Name: "Bags"}
+
+	mockRepo.
+		EXPECT().
+		FindByCode("BAGS").
+		Return(nil, domain.ErrCategoryNotFound)
+
+	mockRepo.
+		EXPECT().
+		Create(cat).
+		Return(nil)
+
+	err := uc.Execute(cat)
+
+	assert.NoError(t, err)
 }
 
 func TestCreateCategoryUseCase_CategoryAlreadyExists(t *testing.T) {
@@ -56,7 +97,6 @@ func TestCreateCategoryUseCase_CategoryAlreadyExists(t *testing.T) {
 		Name: "Shoes",
 	}
 
-	// after normalize Code = "SHOES"
 	normalizedCode := "SHOES"
 
 	mockRepo.
@@ -76,10 +116,7 @@ func TestCreateCategoryUseCase_NormalizationToUpper(t *testing.T) {
 	mockRepo := mocks.NewMockCategoryRepository(ctrl)
 	uc := usecases.NewCreateCategoryUseCase(mockRepo)
 
-	cat := &domain.Category{
-		Code: "shoes",
-		Name: "Shoes",
-	}
+	cat := &domain.Category{Code: "shoes", Name: "Shoes"}
 
 	mockRepo.
 		EXPECT().
@@ -106,10 +143,7 @@ func TestCreateCategoryUseCase_Success(t *testing.T) {
 	mockRepo := mocks.NewMockCategoryRepository(ctrl)
 	uc := usecases.NewCreateCategoryUseCase(mockRepo)
 
-	cat := &domain.Category{
-		Code: "accessories",
-		Name: "Accessories",
-	}
+	cat := &domain.Category{Code: "accessories", Name: "Accessories"}
 
 	mockRepo.
 		EXPECT().

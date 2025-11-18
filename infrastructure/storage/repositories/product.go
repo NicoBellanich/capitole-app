@@ -78,7 +78,7 @@ func (r *ProductsRepository) FindByCode(code string) (*domain.Product, error) {
 
 	if err != nil {
 		if err == gorm.ErrRecordNotFound {
-			return nil, domain.ErrProductNotFound
+			return nil, domain.NewProductNotFound(code)
 		}
 		return nil, err
 	}

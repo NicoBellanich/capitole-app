@@ -1,11 +1,37 @@
 package domain
 
+import "fmt"
+
 type DomainError struct {
 	Code    string
 	Message string
 }
 
 func (e DomainError) Error() string { return e.Message }
+
+// Is enables errors.Is(e, target) to match on Code regardless of Message.
+func (e DomainError) Is(target error) bool {
+	if t, ok := target.(DomainError); ok {
+		return e.Code == t.Code
+	}
+	return false
+}
+
+// NewCategoryNotFound returns a CATEGORY_NOT_FOUND error with contextual message.
+func NewCategoryNotFound(code string) DomainError {
+	return DomainError{
+		Code:    ErrCategoryNotFound.Code,
+		Message: fmt.Sprintf("category '%s' not found", code),
+	}
+}
+
+// NewProductNotFound returns a PRODUCT_NOT_FOUND error with contextual message.
+func NewProductNotFound(code string) DomainError {
+	return DomainError{
+		Code:    ErrProductNotFound.Code,
+		Message: fmt.Sprintf("product '%s' not found", code),
+	}
+}
 
 var ErrInvalidPagination = DomainError{
 	Code:    "INVALID_PAGINATION",

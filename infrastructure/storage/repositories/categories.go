@@ -47,7 +47,7 @@ func (r *CategoriesRepository) FindByCode(code string) (*domain.Category, error)
 
 	if err != nil {
 		if err == gorm.ErrRecordNotFound {
-			return nil, domain.ErrCategoryNotFound
+			return nil, domain.NewCategoryNotFound(code)
 		}
 		return nil, err
 	}

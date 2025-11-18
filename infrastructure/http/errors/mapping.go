@@ -13,8 +13,10 @@ func MapDomainErrorToStatus(err domain.DomainError) int {
 	switch err.Code {
 	case "INVALID_PAGINATION", "INVALID_PRICE_LESS_THAN":
 		return http.StatusBadRequest
-	case "PRODUCT_NOT_FOUND":
+	case "PRODUCT_NOT_FOUND", "CATEGORY_NOT_FOUND":
 		return http.StatusNotFound
+	case "CATEGORY_ALREADY_EXISTS":
+		return http.StatusConflict
 	default:
 		return http.StatusInternalServerError
 	}

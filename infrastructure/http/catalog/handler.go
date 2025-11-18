@@ -1,13 +1,16 @@
 package catalog
 
 import (
+	"encoding/json"
 	"log"
 	"net/http"
 
 	"github.com/mytheresa/go-hiring-challenge/application/usecases"
 	"github.com/mytheresa/go-hiring-challenge/domain"
+	"github.com/mytheresa/go-hiring-challenge/infrastructure/cache"
 	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/api"
 	mapping "github.com/mytheresa/go-hiring-challenge/infrastructure/http/errors"
+	"github.com/redis/go-redis/v9"
 )
 
 // ListProducts abstracts the use case to list products.
@@ -24,13 +27,15 @@ type GetProductDetails interface {
 type CatalogHandler struct {
 	ucListProducts      ListProducts
 	ucGetProductDetails GetProductDetails
+	rdb                 *redis.Client
 }
 
-// NewCatalogHandler constructs a CatalogHandler with the required use cases.
-func NewCatalogHandler(uc ListProducts, ucProductDetails GetProductDetails) *CatalogHandler {
+// NewCatalogHandler constructs a CatalogHandler with the required use cases and optional cache client.
+func NewCatalogHandler(uc ListProducts, ucProductDetails GetProductDetails, rdb *redis.Client) *CatalogHandler {
 	return &CatalogHandler{
 		ucListProducts:      uc,
 		ucGetProductDetails: ucProductDetails,
+		rdb:                 rdb,
 	}
 }
 
@@ -44,6 +49,20 @@ func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 		LimitRaw:         q.Get("limit"),
 		Category:         q.Get("category"),
 		PriceLessThanRaw: q.Get("priceLessThan"),
+	}
+
+	// Cache key normalized by known parameters order
+	if h.rdb != nil {
+		key := "products:list:offset=" + params.OffsetRaw + ":limit=" + params.LimitRaw + ":category=" + params.Category + ":priceLessThan=" + params.PriceLessThanRaw
+		if cached, err := h.rdb.Get(cache.Ctx, key).Result(); err == nil {
+			var resp ResponseListProducts
+			if err := json.Unmarshal([]byte(cached), &resp); err == nil {
+				api.OKResponse(w, resp)
+				log.Printf("cache hit GET /catalog key=%s", key)
+				return
+			}
+			log.Printf("warn: failed to unmarshal cached list for key=%s: %v", key, err)
+		}
 	}
 
 	result, err := h.ucListProducts.Execute(params)
@@ -66,17 +85,43 @@ func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
 		products[i] = FromDomainToListedProduct(p)
 	}
 
-	log.Printf("response GET /catalog total=%d", result.Total)
-	api.OKResponse(w, ResponseListProducts{
+	resp := ResponseListProducts{
 		Total:    result.Total,
 		Products: products,
-	})
+	}
+
+	// Cache the list response if possible
+	if h.rdb != nil {
+		key := "products:list:offset=" + params.OffsetRaw + ":limit=" + params.LimitRaw + ":category=" + params.Category + ":priceLessThan=" + params.PriceLessThanRaw
+		if payload, err := json.Marshal(resp); err == nil {
+			if err := h.rdb.Set(cache.Ctx, key, payload, cache.GetTTL()).Err(); err != nil {
+				log.Printf("warn: failed to cache list for key=%s: %v", key, err)
+			}
+		}
+	}
+
+	log.Printf("response GET /catalog total=%d", result.Total)
+	api.OKResponse(w, resp)
 }
 
 // HandleGetByCode handles GET /catalog/{code} to retrieve a product by code.
 func (h *CatalogHandler) HandleGetByCode(w http.ResponseWriter, r *http.Request) {
 	code := r.PathValue("code")
 	log.Printf("request GET /catalog/%s", code)
+
+	// Try cache first if client is provided
+	if h.rdb != nil {
+		key := "product:" + code
+		if cached, err := h.rdb.Get(cache.Ctx, key).Result(); err == nil {
+			var resp ResponseGetByCode
+			if err := json.Unmarshal([]byte(cached), &resp); err == nil {
+				api.OKResponse(w, resp)
+				log.Printf("cache hit GET /catalog/%s", code)
+				return
+			}
+			log.Printf("warn: failed to unmarshal cached product for %s: %v", code, err)
+		}
+	}
 
 	result, err := h.ucGetProductDetails.Execute(code)
 
@@ -94,9 +139,18 @@ func (h *CatalogHandler) HandleGetByCode(w http.ResponseWriter, r *http.Request)
 	}
 
 	product := FromDomainToProduct(result)
+	resp := ResponseGetByCode{Product: product}
+
+	// Cache the response if client is provided
+	if h.rdb != nil {
+		if payload, err := json.Marshal(resp); err == nil {
+			key := "product:" + code
+			if err := h.rdb.Set(cache.Ctx, key, payload, cache.GetTTL()).Err(); err != nil {
+				log.Printf("warn: failed to set cache for %s: %v", key, err)
+			}
+		}
+	}
 
 	log.Printf("response GET /catalog/%s ok", code)
-	api.OKResponse(w, ResponseGetByCode{
-		Product: product,
-	})
+	api.OKResponse(w, resp)
 }

@@ -12,6 +12,7 @@ import (
 
 	"github.com/joho/godotenv"
 	"github.com/mytheresa/go-hiring-challenge/application/usecases"
+	"github.com/mytheresa/go-hiring-challenge/infrastructure/cache"
 	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/catalog"
 	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/categories"
 	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/docs"
@@ -110,6 +111,9 @@ func main() {
 	)
 	defer close()
 
+	// cache
+	cache.InitRedis()
+
 	// repositories
 	prodRepo := repositories.NewProductsRepository(db)
 	catRepo := repositories.NewCategoriesRepository(db)
@@ -121,7 +125,7 @@ func main() {
 	usecaseCreateCategories := usecases.NewCreateCategoryUseCase(catRepo)
 
 	// handlers
-	catalog := catalog.NewCatalogHandler(useCaseListProducts, useCaseGetProductDetails)
+	catalog := catalog.NewCatalogHandler(useCaseListProducts, useCaseGetProductDetails, cache.RDB)
 	category := categories.NewCategoriesHandler(usecaseListCategories, usecaseCreateCategories)
 
 	// Set up routing

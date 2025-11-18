@@ -1,16 +1,21 @@
 package catalog_test
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
+	"time"
 
+	"github.com/alicebob/miniredis/v2"
 	"github.com/golang/mock/gomock"
 	"github.com/mytheresa/go-hiring-challenge/application/usecases"
 	"github.com/mytheresa/go-hiring-challenge/domain"
 	"github.com/mytheresa/go-hiring-challenge/infrastructure/http/catalog"
 	"github.com/mytheresa/go-hiring-challenge/internal/mocks"
+	"github.com/redis/go-redis/v9"
 	"github.com/shopspring/decimal"
 )
 
@@ -50,7 +55,7 @@ func TestHandleGet_Success(t *testing.T) {
 		Execute(expectedParams).
 		Return(expectedResult, nil)
 
-	handler := catalog.NewCatalogHandler(mockUC, nil)
+	handler := catalog.NewCatalogHandler(mockUC, nil, nil)
 
 	// WHEN
 	handler.HandleGet(rec, req)
@@ -83,7 +88,7 @@ func TestHandleGet_DomainError(t *testing.T) {
 		Execute(expectedParams).
 		Return(usecases.ListProductsResult{}, domain.ErrInvalidPagination)
 
-	handler := catalog.NewCatalogHandler(mockUC, nil)
+	handler := catalog.NewCatalogHandler(mockUC, nil, nil)
 
 	handler.HandleGet(rec, req)
 
@@ -114,7 +119,7 @@ func TestHandleGet_InternalError(t *testing.T) {
 		Execute(expectedParams).
 		Return(usecases.ListProductsResult{}, errors.New("db failure"))
 
-	handler := catalog.NewCatalogHandler(mockUC, nil)
+	handler := catalog.NewCatalogHandler(mockUC, nil, nil)
 
 	handler.HandleGet(rec, req)
 
@@ -148,7 +153,7 @@ func TestHandleGet_MapsProductsDTO(t *testing.T) {
 
 	mockUC.EXPECT().Execute(expectedParams).Return(expectedResult, nil)
 
-	handler := catalog.NewCatalogHandler(mockUC, nil)
+	handler := catalog.NewCatalogHandler(mockUC, nil, nil)
 
 	handler.HandleGet(rec, req)
 
@@ -160,6 +165,87 @@ func TestHandleGet_MapsProductsDTO(t *testing.T) {
 	body := rec.Body.String()
 	if !contains(body, "PROD002") {
 		t.Fatalf("expected response to include product code PROD002, got %s", body)
+	}
+}
+
+func TestHandleGet_CacheHit_ReturnsCachedResponse(t *testing.T) {
+	// Arrange: use empty params to simplify key
+	s, err := miniredis.Run()
+	if err != nil {
+		t.Fatalf("failed to start miniredis: %v", err)
+	}
+	defer s.Close()
+
+	rdb := redis.NewClient(&redis.Options{Addr: s.Addr()})
+
+	resp := catalog.ResponseListProducts{
+		Products: []catalog.ListedProduct{{Code: "CACHED", Price: 12.3, Category: "CLO"}},
+		Total:    1,
+	}
+	b, _ := json.Marshal(resp)
+	key := "products:list:offset=:limit=:category=:priceLessThan="
+	s.Set(key, string(b))
+
+	req := httptest.NewRequest("GET", "/catalog", nil)
+	rec := httptest.NewRecorder()
+
+	h := catalog.NewCatalogHandler(nil, nil, rdb)
+
+	// Act
+	h.HandleGet(rec, req)
+
+	// Assert
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d", rec.Code)
+	}
+	if !contains(rec.Body.String(), "CACHED") {
+		t.Fatalf("expected cached product in body, got %s", rec.Body.String())
+	}
+}
+
+func TestHandleGet_CacheMiss_SetsCache(t *testing.T) {
+	os.Setenv("REDIS_TTL_SECS", "60")
+	defer os.Unsetenv("REDIS_TTL_SECS")
+
+	s, err := miniredis.Run()
+	if err != nil {
+		t.Fatalf("failed to start miniredis: %v", err)
+	}
+	defer s.Close()
+
+	rdb := redis.NewClient(&redis.Options{Addr: s.Addr()})
+
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+
+	mockUC := mocks.NewMockListProducts(ctrl)
+
+	req := httptest.NewRequest("GET", "/catalog?offset=1&limit=2&category=CLO&priceLessThan=100", nil)
+	rec := httptest.NewRecorder()
+
+	expectedParams := usecases.ListProductsParams{OffsetRaw: "1", LimitRaw: "2", Category: "CLO", PriceLessThanRaw: "100"}
+	price := decimal.NewFromInt(10)
+	fakeProduct := domain.Product{ID: 1, Code: "X", Price: price, Category: domain.Category{Code: "CLO"}}
+	expectedResult := usecases.ListProductsResult{Products: []domain.Product{fakeProduct}, Total: 1}
+
+	mockUC.EXPECT().Execute(expectedParams).Return(expectedResult, nil)
+
+	h := catalog.NewCatalogHandler(mockUC, nil, rdb)
+
+	// Act
+	h.HandleGet(rec, req)
+
+	// Assert
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d", rec.Code)
+	}
+	key := "products:list:offset=1:limit=2:category=CLO:priceLessThan=100"
+	if !s.Exists(key) {
+		t.Fatalf("expected key to exist: %s", key)
+	}
+	ttl := s.TTL(key)
+	if ttl <= 0 || ttl > 61*time.Second {
+		t.Fatalf("expected TTL set near 60s, got %v", ttl)
 	}
 }
 

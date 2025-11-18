@@ -55,6 +55,14 @@ services:
       timeout: 5s
       retries: 3
 
+  redis:
+    image: redis:latest
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--maxmemory", "100mb", "--maxmemory-policy", "allkeys-lru"]
+
 volumes:
   prometheus_data:
   grafana_data:

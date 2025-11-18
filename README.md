@@ -34,7 +34,7 @@ This project aims to follow hexagonal architecture.
 - Ensure you have Docker installed on your machine.
 - Important makefile targets:
   - `make tidy`: will install all dependencies.
-  - `make docker-up`: will start the required infrastructure services via docker containers.
+  - `make docker-up`: will start the required infrastructure services via docker containers. Like DB for storage and Metrics applications.
   - `make seed`: ⚠️ Will destroy and re-create the database tables.
   - `make test`: Will run the tests.
   - `make run`: Will start the application.
